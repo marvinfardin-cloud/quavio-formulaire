@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire — Quavio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1A1F2E;
+    --accent: #C9A96E;
+    --accent-pale: #FDF8F0;
+    --rose: #D4748C;
+    --dark: #1A1F2E;
+    --gray: #6B7A8D;
+    --cream: #FDFAF7;
+    --white: #FFFFFF;
+    --border: rgba(201,169,110,0.15);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Jost', sans-serif; background: var(--cream); color: var(--dark); min-height: 100vh; }
+
+  .header {
+    background: linear-gradient(135deg, #0F1320, #1A2B4A);
+    padding: 32px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before { content: '⚡'; position: absolute; font-size: 140px; opacity: 0.04; top: -20px; right: -20px; }
+
+  .header-logo { font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+
+  .header h1 { font-family: 'Cormorant Garamond', serif; font-size: 30px; font-weight: 600; color: white; line-height: 1.1; margin-bottom: 8px; }
+  .header h1 em { font-style: italic; color: var(--accent); }
+
+  .header p { font-size: 13px; color: rgba(255,255,255,0.55); font-weight: 300; line-height: 1.6; max-width: 320px; margin: 0 auto; }
+
+  .progress-bar { background: rgba(255,255,255,0.1); height: 3px; margin-top: 20px; border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.4s ease; width: 0%; }
+
+  .form-container { padding: 0 20px 40px; max-width: 480px; margin: 0 auto; }
+
+  .section { background: var(--white); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; margin-top: 20px; }
+
+  .section-header { background: var(--accent-pale); padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .section-icon { font-size: 20px; }
+  .section-title { font-size: 14px; font-weight: 600; color: #8B6A3A; }
+
+  .section-body { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+
+  .question { display: flex; flex-direction: column; gap: 8px; }
+
+  .question-label { font-size: 13px; font-weight: 500; color: var(--dark); line-height: 1.4; }
+  .question-label .num { color: var(--accent); font-weight: 600; margin-right: 4px; }
+
+  .question input[type="text"],
+  .question input[type="number"],
+  .question textarea,
+  .question select {
+    width: 100%; padding: 12px 14px;
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--dark);
+    font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 300;
+    outline: none; transition: border-color 0.2s; -webkit-appearance: none;
+  }
+
+  .question input:focus, .question textarea:focus, .question select:focus {
+    border-color: var(--accent); background: white;
+  }
+
+  .question textarea { height: 80px; resize: none; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+
+  .option-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 14px; background: var(--cream);
+    border: 1px solid var(--border); border-radius: 8px;
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .option-check {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(201,169,110,0.3);
+    border-radius: 4px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; transition: all 0.2s;
+  }
+
+  .option-btn.selected { background: var(--accent-pale); border-color: var(--accent); }
+  .option-btn.selected .option-check { background: var(--accent); border-color: var(--accent); color: white; }
+  .option-text { font-size: 13px; color: var(--dark); font-weight: 400; }
+
+  .scale { display: flex; gap: 5px; }
+  .scale-btn {
+    flex: 1; padding: 10px 4px; text-align: center;
+    background: var(--cream); border: 1px solid var(--border);
+    border-radius: 6px; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; color: var(--gray);
+  }
+  .scale-btn.selected { background: var(--accent); border-color: var(--accent); color: white; }
+
+  .submit-section { padding: 28px 20px; text-align: center; }
+
+  .btn-submit {
+    width: 100%; padding: 18px;
+    background: #25D366; color: white; border: none;
+    border-radius: 10px; font-family: 'Jost', sans-serif;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all 0.2s; box-shadow: 0 8px 24px rgba(37,211,102,0.3);
+  }
+
+  .btn-submit:active { transform: scale(0.98); }
+
+  .submit-note { font-size: 11px; color: var(--gray); margin-top: 12px; font-weight: 300; line-height: 1.5; }
+
+  .success { display: none; text-align: center; padding: 60px 24px; }
+  .success-icon { font-size: 60px; margin-bottom: 20px; }
+  .success h2 { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: var(--dark); margin-bottom: 8px; }
+  .success p { font-size: 14px; color: var(--gray); font-weight: 300; line-height: 1.6; }
+
+  .quavio-badge {
+    text-align: center; padding: 16px;
+    font-size: 11px; color: var(--gray); letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">⚡ Quavio · Digitalisation & IA</div>
+  <h1>Parlons de votre<br><em>business.</em></h1>
+  <p>5 minutes pour répondre — et je vous prépare une solution sur mesure gratuite.</p>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="form-container" id="formContainer">
+
+  <!-- SECTION 0 — Identité -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">👤</span>
+      <span class="section-title">Qui êtes-vous ?</span>
+    </div>
+    <div class="section-body">
+      <div class="question">
+        <div class="question-label"><span class="num">1.</span>Votre prénom et nom</div>
+        <input type="text" id="q_nom" placeholder="Ex : Marie Dupont" oninput="updateProgress()">
+      </div>
+      <div class="question">
+        <div class="question-label"><span class="num">2.</span>Votre entreprise et secteur d'activité</div>
+        <input type="text" id="q_entreprise" placeholder="Ex : Rosa Excavator — Espaces verts & BTP" oninput="updateProgress()">
+      </div>
+      <div class="question">
+        <div class="question-label"><span class="num">3.</span>Combien avez-vous d'employés ?</div>
+        <div class="options" id="q_taille">
+          <label class="option-btn" onclick="selectOption(this, 'q_taille')"><span class="option-check">✓</span><span class="option-text">Je travaille seul(e)</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_taille')"><span class="option-check">✓</span><span class="option-text">2 à 5 personnes</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_taille')"><span class="option-check">✓</span><span class="option-text">6 à 15 personnes</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_taille')"><span class="option-check">✓</span><span class="option-text">Plus de 15 personnes</span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 1 — Tâches -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">⏱️</span>
+      <span class="section-title">Votre temps au quotidien</span>
+    </div>
+    <div class="section-body">
+      <div class="question">
+        <div class="question-label"><span class="num">4.</span>Sur quoi passez-vous le plus de temps chaque semaine ?</div>
+        <textarea id="q_temps" placeholder="Ex : Répondre aux messages clients, faire des devis, gérer les plannings..." oninput="updateProgress()"></textarea>
+      </div>
+      <div class="question">
+        <div class="question-label"><span class="num">5.</span>Combien d'heures par semaine estimez-vous perdre sur des tâches répétitives ?</div>
+        <div class="options" id="q_heures">
+          <label class="option-btn" onclick="selectOption(this, 'q_heures')"><span class="option-check">✓</span><span class="option-text">Moins de 5h</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_heures')"><span class="option-check">✓</span><span class="option-text">5 à 10h</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_heures')"><span class="option-check">✓</span><span class="option-text">10 à 20h</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_heures')"><span class="option-check">✓</span><span class="option-text">Plus de 20h</span></label>
+        </div>
+      </div>
+      <div class="question">
+        <div class="question-label"><span class="num">6.</span>Quels outils utilisez-vous pour gérer votre business ?</div>
+        <textarea id="q_outils" placeholder="Ex : WhatsApp, Excel, papier, aucun outil particulier..." oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 2 — Douleurs -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">💡</span>
+      <span class="section-title">Vos vrais problèmes</span>
+    </div>
+    <div class="section-body">
+      <div class="question">
+        <div class="question-label"><span class="num">7.</span>Si vous pouviez supprimer UNE CHOSE dans votre quotidien, ce serait quoi ?</div>
+        <textarea id="q_supprime" placeholder="La tâche la plus frustrante ou chronophage..." oninput="updateProgress()"></textarea>
+      </div>
+      <div class="question">
+        <div class="question-label"><span class="num">8.</span>Qu'est-ce qui vous empêche de développer votre activité ?</div>
+        <div class="options" id="q_frein">
+          <label class="option-btn" onclick="selectOption(this, 'q_frein')"><span class="option-check">✓</span><span class="option-text">Manque de temps</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_frein')"><span class="option-check">✓</span><span class="option-text">Trop de gestion administrative</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_frein')"><span class="option-check">✓</span><span class="option-text">Pas assez de clients</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_frein')"><span class="option-check">✓</span><span class="option-text">Difficulté à gérer les équipes</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_frein')"><span class="option-check">✓</span><span class="option-text">Autre</span></label>
+        </div>
+      </div>
+      <div class="question">
+        <div class="question-label"><span class="num">9.</span>Niveau de stress lié à la gestion de votre business (1 = zen, 10 = débordé)</div>
+        <div class="scale" id="q_stress">
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','1')">1</div>
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','2')">2</div>
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','3')">3</div>
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','4')">4</div>
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','5')">5</div>
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','6')">6</div>
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','7')">7</div>
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','8')">8</div>
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','9')">9</div>
+          <div class="scale-btn" onclick="selectScale(this,'q_stress','10')">10</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3 — Objectifs -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-icon">🎯</span>
+      <span class="section-title">Vos objectifs</span>
+    </div>
+    <div class="section-body">
+      <div class="question">
+        <div class="question-label"><span class="num">10.</span>Où voulez-vous en être dans 6 mois ?</div>
+        <textarea id="q_objectif" placeholder="Ex : Doubler mon CA, avoir moins de stress, automatiser ma gestion..." oninput="updateProgress()"></textarea>
+      </div>
+      <div class="question">
+        <div class="question-label"><span class="num">11.</span>Avez-vous déjà utilisé des outils digitaux ou l'IA dans votre business ?</div>
+        <div class="options" id="q_ia">
+          <label class="option-btn" onclick="selectOption(this, 'q_ia')"><span class="option-check">✓</span><span class="option-text">Non, jamais</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_ia')"><span class="option-check">✓</span><span class="option-text">Un peu, j'ai testé quelques outils</span></label>
+          <label class="option-btn" onclick="selectOption(this, 'q_ia')"><span class="option-check">✓</span><span class="option-text">Oui, j'utilise déjà des outils</span></label>
+        </div>
+      </div>
+      <div class="question">
+        <div class="question-label"><span class="num">12.</span>Autre chose à partager ?</div>
+        <textarea id="q_autre" placeholder="Questions, remarques, besoins spécifiques..." oninput="updateProgress()"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-section">
+    <button class="btn-submit" onclick="submitForm()">
+      <span>💬</span>
+      <span>Envoyer mes réponses à Marvin</span>
+    </button>
+    <p class="submit-note">Vos réponses sont envoyées directement sur WhatsApp · Confidentiel · Aucun engagement</p>
+  </div>
+
+</div>
+
+<div class="success" id="successMsg">
+  <div class="success-icon">⚡</div>
+  <h2>Merci !</h2>
+  <p>Vos réponses ont été envoyées à Marvin.<br>Il revient vers vous rapidement avec une proposition sur mesure et gratuite.</p>
+</div>
+
+<div class="quavio-badge">Quavio · Digitalisation & IA · Martinique</div>
+
+<script>
+  const answers = {};
+  const totalQ = 12;
+
+  function selectOption(el, groupId) {
+    document.querySelectorAll(`#${groupId} .option-btn`).forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[groupId] = el.querySelector('.option-text').textContent;
+    updateProgress();
+  }
+
+  function selectScale(el, groupId, value) {
+    document.querySelectorAll(`#${groupId} .scale-btn`).forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    answers[groupId] = value;
+    updateProgress();
+  }
+
+  function updateProgress() {
+    let filled = 0;
+    const textFields = ['q_nom','q_entreprise','q_temps','q_outils','q_supprime','q_objectif','q_autre'];
+    textFields.forEach(id => { const el = document.getElementById(id); if (el && el.value.trim()) filled++; });
+    const optionFields = ['q_taille','q_heures','q_frein','q_ia','q_stress'];
+    optionFields.forEach(id => { if (answers[id]) filled++; });
+    document.getElementById('progressFill').style.width = `${Math.min((filled/totalQ)*100, 100)}%`;
+  }
+
+  function submitForm() {
+    const nom = document.getElementById('q_nom').value || 'Non renseigné';
+    const entreprise = document.getElementById('q_entreprise').value || 'Non renseigné';
+    const temps = document.getElementById('q_temps').value || 'Non renseigné';
+    const outils = document.getElementById('q_outils').value || 'Non renseigné';
+    const supprime = document.getElementById('q_supprime').value || 'Non renseigné';
+    const objectif = document.getElementById('q_objectif').value || 'Non renseigné';
+    const autre = document.getElementById('q_autre').value || 'Non renseigné';
+
+    const msg = `⚡ *Nouveau prospect Quavio*
+
+👤 *Identité*
+Nom : ${nom}
+Entreprise : ${entreprise}
+Taille : ${answers['q_taille'] || 'Non renseigné'}
+
+⏱️ *Temps & Outils*
+Tâches chronophages : ${temps}
+Heures perdues/semaine : ${answers['q_heures'] || 'Non renseigné'}
+Outils utilisés : ${outils}
+
+💡 *Problèmes*
+À supprimer : ${supprime}
+Frein principal : ${answers['q_frein'] || 'Non renseigné'}
+Stress /10 : ${answers['q_stress'] || 'Non renseigné'}
+
+🎯 *Objectifs*
+Dans 6 mois : ${objectif}
+Expérience IA : ${answers['q_ia'] || 'Non renseigné'}
+Remarques : ${autre}`;
+
+    const phone = '33676553216';
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    document.getElementById('formContainer').style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+  }
+</script>
+</body>
+</html>
